@@ -351,7 +351,7 @@ async def bypass_cmd(
     except Exception as e:
         await interaction.followup.send(f"Processing failed: `{e}`", ephemeral=True)
     finally:
-        for p in (in_path, out_path, custom_intro_path, outro_path):
+        for p in (in_path, out_path, custom_intro_path, custom_outro_path):
             if p and os.path.exists(p):
                 os.remove(p)
 @bot.tree.command(name="copyright_check", description="Check an audio or video file for copyright matches using Shazam")
