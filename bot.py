@@ -185,13 +185,11 @@ class MyBot(commands.Bot):
 
     async def setup_hook(self):
         self.add_view(SaveFileView())
-        guild = discord.Object(id=ALLOWED_GUILD_ID)
-        self.tree.copy_global_to(guild=guild)
-        guild_synced = await self.tree.sync(guild=guild)
-        print(f"Synced {len(guild_synced)} guild commands to {ALLOWED_GUILD_ID}.")
-        self.tree.clear_commands(guild=None)
-        await self.tree.sync()
-        print("Cleared duplicate global commands.")
+        try:
+            synced = await self.tree.sync()
+            print(f"Synced {len(synced)} global commands.")
+        except Exception as e:
+            print(f"Global sync error: {e}")
 
 bot = MyBot()
 
@@ -211,10 +209,21 @@ def is_correct_channel():
 @bot.event
 async def on_ready():
     load_stats()
+    print(f"Bot is up and operational as: {bot.user} (ID: {bot.user.id})")
+    print(f"Connected guilds: {[(g.name, g.id) for g in bot.guilds]}")
     for guild in bot.guilds:
         if guild.id != ALLOWED_GUILD_ID:
             await guild.leave()
-    print(f"Bot is up and operational as: {bot.user}")
+    try:
+        guild_obj = discord.Object(id=ALLOWED_GUILD_ID)
+        bot.tree.copy_global_to(guild=guild_obj)
+        guild_synced = await bot.tree.sync(guild=guild_obj)
+        print(f"Synced {len(guild_synced)} guild commands to {ALLOWED_GUILD_ID}.")
+        bot.tree.clear_commands(guild=None)
+        await bot.tree.sync()
+        print("Cleared duplicate global commands.")
+    except Exception as e:
+        print(f"Guild sync note (global commands remain active): {e}")
 
 @bot.tree.command(name="bypass", description="Process audio/video into MP3 with intro1.mp3, outro1.mp3, custom files, and effects")
 @is_correct_channel()
